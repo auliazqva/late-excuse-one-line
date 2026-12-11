@@ -2,7 +2,7 @@
 
 Workshop notes
 --------------
-Fourteen original candidates were drafted and scored by hand on the
+Seventeen original candidates were drafted and scored by hand on the
 judge's stated priorities: funny first, then human, original, and
 dry / specific / surprising rather than a generic template.  Scores
 below are (funny, human, original, dry-specific), each out of 10.
@@ -89,6 +89,25 @@ CANDIDATES = [
         "summons a full life crisis.",
         7, 9, 6, 6,
     ),
+    # Revision round: three fresh challengers, scored on the same
+    # scale.  The locked-bathroom line is the closest yet (96 vs the
+    # winner's 101) -- specific and human, but it lacks the winner's
+    # legal-escalation turn, so it stays a challenger, not the pick.
+    (
+        "Sorry, I locked myself out of the bathroom at 8:12 and "
+        "had to negotiate with a hairpin.",
+        9, 8, 9, 9,
+    ),
+    (
+        "My keys were in yesterday's coat, which was in the wash, "
+        "which had opinions about timing.",
+        8, 9, 8, 8,
+    ),
+    (
+        "I waved at my neighbour, he started a story from 2019, "
+        "and politeness did the rest.",
+        8, 10, 7, 7,
+    ),
 ]
 
 # Funny counts most, then human, then original, then dry/specific.
@@ -108,9 +127,17 @@ def pick() -> str:
 
 def main() -> None:
     line = pick()
-    # Gate: exactly one line of UTF-8 text, 1-120 characters,
-    # not only white space.
-    assert line.strip() == line
+    # Selection is deterministic (strictly-greater wins, so ties keep
+    # workshop order) and the winner must clear the gate on its own:
+    # exactly one line of UTF-8 text, 1-120 characters, no leading or
+    # trailing space, and not only white space.  Every candidate is
+    # checked too, so a future re-score can never promote a line
+    # that would fail the gate.
+    for candidate, *_scores in CANDIDATES:
+        assert candidate.strip() == candidate and candidate.strip()
+        assert "\n" not in candidate and "\r" not in candidate
+        assert 1 <= len(candidate) <= 120, (len(candidate), candidate)
+    assert line.strip() == line and line.strip()
     assert "\n" not in line and "\r" not in line
     assert 1 <= len(line) <= 120, len(line)
 
